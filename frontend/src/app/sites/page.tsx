@@ -105,7 +105,15 @@ export default function SitesPage() {
               </Button>
             </div>
           ) : (
-            <SitesTable sites={state.sites} />
+            <SitesTable
+              sites={state.sites}
+              onDeleted={(domain) =>
+                setState({
+                  status: "ready",
+                  sites: state.sites.filter((site) => site.domain !== domain),
+                })
+              }
+            />
           )}
         </CardContent>
       </Card>

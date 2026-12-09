@@ -1,4 +1,4 @@
-"""Read-only MongoDB access for the API.
+"""MongoDB access for the API: lookups, plus deleting a whole site.
 
 The Scrapy process writes (see crawler/mongo_store.py); the API only reads, so
 this exposes lookups and nothing else. pymongo is blocking, so callers run these
@@ -79,6 +79,28 @@ class MongoReader:
         except PyMongoError as exc:
             logger.error("Mongo %s failed: %s", label, exc)
             return {}
+
+    def delete_site(self, domain: str, job_ids: list[str] | None = None) -> dict[str, int]:
+        """Hard-delete a website's pages, jobs and profile. The API's only write.
+
+        Matches by site name and by job id (``job_ids`` are the crawls found on
+        disk), so records missing a ``site`` field are removed too.
+
+        Raises PyMongoError so the caller can refuse the delete rather than leave
+        Mongo holding data for a site whose files are gone.
+        """
+        if not self.available:
+            return {"pages": 0, "jobs": 0, "sites": 0}
+        ids = set(job_ids or [])
+        ids.update(str(j["_id"]) for j in self._db[JOBS].find({"site": domain}, {"_id": 1}))
+        page_filter: dict[str, Any] = {"$or": [{"site": domain}, {"job_id": {"$in": list(ids)}}]}
+        return {
+            "pages": self._db[PAGES].delete_many(page_filter).deleted_count,
+            "jobs": self._db[JOBS]
+            .delete_many({"$or": [{"site": domain}, {"_id": {"$in": list(ids)}}]})
+            .deleted_count,
+            "sites": self._db[SITES].delete_many({"_id": domain}).deleted_count,
+        }
 
     def close(self) -> None:
         if self._client is not None:

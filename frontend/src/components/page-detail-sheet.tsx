@@ -37,10 +37,10 @@ export function PageDetailSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="flex w-full flex-col gap-0 p-0 sm:max-w-2xl"
+        className="flex w-full flex-col gap-0 p-0 data-[side=right]:sm:max-w-3xl"
       >
-        <SheetHeader className="border-b sm:px-6">
-          <SheetTitle className="pr-6 text-left">
+        <SheetHeader className="border-b px-4 py-4 pr-12 sm:px-6">
+          <SheetTitle className="text-left text-lg leading-snug break-anywhere">
             {detail?.title || (loading ? "Loading…" : "Page")}
           </SheetTitle>
           <SheetDescription className="text-left">
@@ -60,7 +60,7 @@ export function PageDetailSheet({
           </SheetDescription>
         </SheetHeader>
 
-        <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6">
+        <div className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-4 py-5 sm:px-6">
           {loading ? (
             <div className="text-muted-foreground flex items-center gap-2 text-sm">
               <Loader2 className="size-4 animate-spin" />
@@ -91,7 +91,7 @@ function DetailTabs({
     detail.schema_types.length + detail.faqs.length + detail.products.length;
 
   return (
-    <div className="grid gap-4">
+    <div className="grid min-w-0 gap-4">
       <div className="flex flex-wrap gap-2">
         <Badge variant="secondary">
           {detail.word_count.toLocaleString()} words
@@ -104,7 +104,7 @@ function DetailTabs({
         ) : null}
       </div>
 
-      <Tabs defaultValue="content">
+      <Tabs defaultValue="content" className="min-w-0">
         <TabsList>
           <TabsTrigger value="content">Content</TabsTrigger>
           <TabsTrigger value="meta">Meta / SEO</TabsTrigger>
@@ -122,7 +122,7 @@ function DetailTabs({
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="content" className="grid gap-5">
+        <TabsContent value="content" className="grid min-w-0 gap-6 pt-2">
           {detail.meta_description ? (
             <Field label="Meta description">{detail.meta_description}</Field>
           ) : null}
@@ -130,13 +130,13 @@ function DetailTabs({
 
           {detail.headings.length > 0 ? (
             <Section label={`Headings (${detail.headings.length})`}>
-              <ul className="grid gap-1 text-sm">
+              <ul className="bg-muted/30 grid max-h-80 gap-1.5 overflow-y-auto rounded-lg border p-3 text-sm">
                 {detail.headings.map((heading, index) => (
                   <li
                     key={`${heading.level}-${index}`}
                     // Indent by level so the outline is readable at a glance.
-                    style={{ paddingLeft: `${(heading.level - 1) * 12}px` }}
-                    className="flex gap-2"
+                    style={{ paddingLeft: `${(heading.level - 1) * 14}px` }}
+                    className="flex min-w-0 gap-2"
                   >
                     <span className="text-muted-foreground shrink-0 font-mono text-xs">
                       h{heading.level}
@@ -149,7 +149,7 @@ function DetailTabs({
           ) : null}
 
           <Section label="Extracted markdown">
-            <article className="prose-sm max-w-none text-sm leading-relaxed break-anywhere [&_a]:underline [&_a]:underline-offset-4 [&_blockquote]:border-l-2 [&_blockquote]:pl-3 [&_code]:bg-muted [&_code]:rounded [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-xs [&_h1]:mt-4 [&_h1]:text-lg [&_h1]:font-semibold [&_h2]:mt-4 [&_h2]:text-base [&_h2]:font-semibold [&_h3]:mt-3 [&_h3]:font-semibold [&_li]:my-0.5 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-2 [&_table]:my-2 [&_table]:block [&_table]:overflow-x-auto [&_td]:border [&_td]:px-2 [&_td]:py-1 [&_th]:border [&_th]:px-2 [&_th]:py-1 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5">
+            <article className="bg-muted/20 min-w-0 rounded-lg border p-4 text-sm leading-relaxed break-anywhere [&>:first-child]:mt-0 [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_blockquote]:border-l-2 [&_blockquote]:pl-3 [&_blockquote]:italic [&_code]:bg-muted [&_code]:rounded [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-xs [&_h1]:mt-6 [&_h1]:mb-2 [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:mt-6 [&_h2]:mb-2 [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:mt-4 [&_h3]:mb-1 [&_h3]:text-base [&_h3]:font-semibold [&_h4]:mt-3 [&_h4]:font-semibold [&_hr]:my-4 [&_img]:h-auto [&_img]:max-w-full [&_li]:my-1 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-3 [&_pre]:bg-muted [&_pre]:my-3 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:my-3 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_td]:border [&_td]:px-2 [&_td]:py-1 [&_th]:bg-muted [&_th]:border [&_th]:px-2 [&_th]:py-1 [&_th]:text-left [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>
                 {detail.markdown}
               </ReactMarkdown>
@@ -157,7 +157,7 @@ function DetailTabs({
           </Section>
         </TabsContent>
 
-        <TabsContent value="meta" className="grid gap-5">
+        <TabsContent value="meta" className="grid min-w-0 gap-6 pt-2">
           <dl className="grid gap-2 text-sm">
             <Row label="Canonical" value={detail.canonical_url} link />
             <Row label="Robots" value={detail.meta_robots} />
@@ -260,7 +260,7 @@ function DetailTabs({
           ) : null}
         </TabsContent>
 
-        <TabsContent value="structured" className="grid gap-5">
+        <TabsContent value="structured" className="grid min-w-0 gap-6 pt-2">
           {detail.schema_types.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
               {detail.schema_types.map((name) => (
@@ -329,7 +329,7 @@ function DetailTabs({
           )}
         </TabsContent>
 
-        <TabsContent value="links" className="grid gap-5">
+        <TabsContent value="links" className="grid min-w-0 gap-6 pt-2">
           <p className="text-muted-foreground text-sm">
             {detail.internal_links_count.toLocaleString()} internal links (part
             of the crawl frontier) and {detail.external_links.length} external.
@@ -352,7 +352,7 @@ function DetailTabs({
           )}
         </TabsContent>
 
-        <TabsContent value="media" className="grid gap-5">
+        <TabsContent value="media" className="grid min-w-0 gap-6 pt-2">
           {detail.videos.length > 0 ? (
             <Section label={`Videos (${detail.videos.length})`}>
               <ul className="grid gap-2 text-sm">
@@ -393,7 +393,7 @@ function DetailTabs({
           )}
         </TabsContent>
 
-        <TabsContent value="files" className="grid gap-5">
+        <TabsContent value="files" className="grid min-w-0 gap-6 pt-2">
           {detail.document_links.length === 0 ? (
             <Empty>No documents linked from this page.</Empty>
           ) : (
@@ -452,7 +452,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid gap-2">
+    <div className="grid min-w-0 gap-2">
       <h3 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
         {label}
       </h3>
@@ -463,7 +463,7 @@ function Section({
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid gap-1">
+    <div className="grid min-w-0 gap-1">
       <h3 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
         {label}
       </h3>
@@ -485,7 +485,7 @@ function Row({
 }) {
   if (!value) return null;
   return (
-    <div className="grid grid-cols-[7rem_1fr] gap-2">
+    <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-2">
       <dt className="text-muted-foreground text-xs">{label}</dt>
       <dd className={mono ? "font-mono text-xs break-anywhere" : "break-anywhere"}>
         {link ? <Link href={value} /> : value}

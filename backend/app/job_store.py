@@ -105,6 +105,10 @@ class JobStore:
     async def exists(self, job_id: str) -> bool:
         return bool(await self._redis.exists(job_key(job_id)))
 
+    async def delete(self, job_id: str) -> None:
+        """Forget a job: its record and its pause/cancel control key."""
+        await self._redis.delete(job_key(job_id), control_key(job_id))
+
     async def _set(self, job_id: str, **fields: str) -> None:
         await self._redis.hset(job_key(job_id), mapping=fields)  # type: ignore[misc]
 

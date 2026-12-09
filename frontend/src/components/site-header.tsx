@@ -37,7 +37,7 @@ export function SiteHeader() {
         <SiteNav className="order-last w-full sm:order-none sm:w-auto" />
 
         <a
-          href={`${API_URL}/docs`}
+          href={`${API_URL}/api/docs`}
           target="_blank"
           rel="noreferrer noopener"
           className="text-muted-foreground hover:text-foreground hover:border-primary/40 shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm"

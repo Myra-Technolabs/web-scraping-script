@@ -146,7 +146,7 @@ npm install
 Three processes, one per terminal, all from `scraper-poc/`:
 
 ```bash
-# API      → http://localhost:8000  (docs at /docs)
+# API      → http://localhost:8000  (docs at /api/docs)
 cd backend && uv run uvicorn app.main:app --reload --port 8000
 
 # Worker   — required: without it every job stays "queued"
@@ -201,7 +201,7 @@ The crawl target is never hardcoded — it comes from the form, the API body, or
 
 ## API
 
-Interactive docs are served at <http://localhost:8000/docs>.
+Interactive docs are served at <http://localhost:8000/api/docs>.
 
 | Method | Path | Description |
 | --- | --- | --- |

@@ -408,6 +408,44 @@ async def list_site_jobs(
     return await _job_states(crawls, store)
 
 
+@router.delete("/sites/{domain}")
+async def delete_site(
+    domain: str, store: JobStoreDep, settings: SettingsDep
+) -> dict[str, Any]:
+    """Delete a website and everything stored for it: files, Mongo and Redis records."""
+    domain = domain.lower()
+    if not catalog.is_valid_site(domain):
+        raise HTTPException(status_code=404, detail=f"No crawls stored for {domain}")
+
+    crawls = await run_in_threadpool(catalog.scan_site, settings.data_dir, domain)
+    states = await _job_states(crawls, store) if crawls else []
+    active = [s for s in states if s.status not in TERMINAL_STATUSES]
+    if active:
+        raise HTTPException(
+            status_code=409,
+            detail=f"{domain} has {len(active)} crawl(s) in progress. "
+            "Cancel them before deleting the site.",
+        )
+
+    mongo = get_mongo()
+    try:
+        removed = await run_in_threadpool(
+            mongo.delete_site, domain, [c.files.job_id for c in crawls]
+        )
+    except Exception as exc:  # noqa: BLE001 - PyMongoError subclasses vary
+        raise HTTPException(status_code=502, detail=f"MongoDB delete failed: {exc}") from exc
+
+    site_dir = settings.data_dir / domain
+    if site_dir.is_dir() and not site_dir.is_symlink():
+        await run_in_threadpool(shutil.rmtree, site_dir, True)
+    for crawl in crawls:
+        await store.delete(crawl.files.job_id)
+
+    if not crawls and not any(removed.values()):
+        raise HTTPException(status_code=404, detail=f"No crawls stored for {domain}")
+    return {"domain": domain, "jobs_deleted": len(crawls), "mongo": removed}
+
+
 @router.get("/sites/{domain}", response_model=SiteProfile)
 async def get_site(domain: str) -> SiteProfile:
     """The website profile by domain, independent of any single job."""

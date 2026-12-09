@@ -300,6 +300,19 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
+export interface DeleteSiteResponse {
+  domain: string;
+  jobs_deleted: number;
+}
+
+/** Permanently delete a site's files and database records. */
+export function deleteSite(domain: string): Promise<DeleteSiteResponse> {
+  return request<DeleteSiteResponse>(
+    `/api/sites/${encodeURIComponent(domain)}`,
+    { method: "DELETE" },
+  );
+}
+
 export function startCrawl(body: CrawlRequest): Promise<CrawlResponse> {
   return request<CrawlResponse>("/api/crawl", {
     method: "POST",
